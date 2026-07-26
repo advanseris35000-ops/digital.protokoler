@@ -1,0 +1,629 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Rundown PASKIBRA Mobile Landscape</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        :root {
+            --primary: #0284c7;
+            --primary-dark: #0369a1;
+            --bg: #f8fafc;
+            --card-bg: #ffffff;
+            --text: #0f172a;
+            --border: #cbd5e1;
+        }
+
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            overflow: hidden;
+            height: 100vh;
+            width: 100vw;
+        }
+
+        .app-container {
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            width: 100vw;
+        }
+
+        header {
+            background: var(--primary-dark);
+            color: white;
+            padding: 6px 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+            z-index: 10;
+            height: 42px;
+            flex-shrink: 0;
+        }
+
+        header h1 {
+            margin: 0;
+            font-size: 13px;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            outline: none;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .header-btns {
+            display: flex;
+            gap: 6px;
+        }
+
+        .btn-header {
+            background: rgba(255, 255, 255, 0.2);
+            border: none;
+            color: white;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 11px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            cursor: pointer;
+        }
+
+        .btn-header:active {
+            background: rgba(255, 255, 255, 0.4);
+        }
+
+        .btn-header-danger {
+            background: rgba(239, 68, 68, 0.8);
+        }
+
+        .btn-header-danger:active {
+            background: rgba(220, 38, 38, 1);
+        }
+
+        .slide-viewer {
+            flex: 1;
+            position: relative;
+            overflow: hidden;
+            height: calc(100vh - 82px);
+        }
+
+        .slide-track {
+            display: flex;
+            height: 100%;
+            transition: transform 0.25s cubic-bezier(0.25, 1, 0.5, 1);
+        }
+
+        .slide {
+            min-width: 100vw;
+            height: 100%;
+            padding: 8px 12px;
+            overflow-y: auto;
+            box-sizing: border-box;
+        }
+
+        .rundown-card {
+            background: var(--card-bg);
+            border-radius: 8px;
+            padding: 10px 12px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.06);
+            border: 1px solid var(--border);
+            margin-bottom: 40px;
+            max-width: 1000px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .slide-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 2px solid var(--primary);
+            padding-bottom: 4px;
+            margin-bottom: 8px;
+        }
+
+        .slide-date {
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--primary-dark);
+            outline: none;
+        }
+
+        .section-title {
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--primary-dark);
+            margin-top: 12px;
+            margin-bottom: 6px;
+            border-bottom: 1.5px solid var(--primary);
+            padding-bottom: 2px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 11px;
+        }
+
+        th {
+            background-color: #f1f5f9;
+            color: #475569;
+            font-weight: 700;
+            padding: 4px 6px;
+            border: 1px solid var(--border);
+            text-align: center;
+        }
+
+        td {
+            padding: 4px 6px;
+            border: 1px solid var(--border);
+            vertical-align: middle;
+            outline: none;
+        }
+
+        td:focus, .slide-date:focus, header h1:focus {
+            background-color: #f0f9ff;
+        }
+
+        .col-no { text-align: center; width: 24px; font-weight: 600; }
+        .col-time { text-align: center; width: 110px; font-weight: 600; }
+        .col-act { font-weight: 700; color: #0369a1; width: 130px; }
+        .col-loc { text-align: center; width: 80px; }
+        .col-pj-role { font-weight: 700; color: #0369a1; width: 140px; }
+        
+        .col-del {
+            text-align: center;
+            width: 24px;
+            padding: 0;
+        }
+
+        .btn-delete-row {
+            background: transparent;
+            border: none;
+            color: #ef4444;
+            cursor: pointer;
+            padding: 4px;
+            font-size: 11px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            height: 100%;
+        }
+
+        .btn-delete-row:hover {
+            color: #b91c1c;
+            background-color: #fee2e2;
+        }
+
+        .card-actions {
+            display: flex;
+            gap: 6px;
+            margin-top: 6px;
+        }
+
+        .btn-action {
+            flex: 1;
+            padding: 5px;
+            border: none;
+            border-radius: 4px;
+            font-size: 11px;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+        }
+
+        .btn-add { background: #e0f2fe; color: #0369a1; }
+
+        .nav-bar {
+            position: fixed;
+            bottom: 0;
+            width: 100%;
+            height: 40px;
+            background: var(--card-bg);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 16px;
+            border-top: 1px solid var(--border);
+            z-index: 10;
+        }
+
+        .nav-btn {
+            background: #f1f5f9;
+            border: 1px solid var(--border);
+            color: var(--text);
+            padding: 4px 12px;
+            border-radius: 4px;
+            font-size: 11px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        #toast {
+            position: fixed;
+            top: 50px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(15, 23, 42, 0.9);
+            color: white;
+            padding: 6px 12px;
+            border-radius: 16px;
+            font-size: 11px;
+            display: none;
+            z-index: 100;
+        }
+
+        /* Notifikasi khusus orientasi Portrait */
+        .orientation-warning {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: #0f172a;
+            color: white;
+            z-index: 9999;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 20px;
+        }
+
+        @media (orientation: portrait) and (max-width: 768px) {
+            .orientation-warning {
+                display: flex;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="orientation-warning">
+        <i class="fa-solid fa-rotate-right" style="font-size: 32px; margin-bottom: 12px;"></i>
+        <div style="font-weight: bold; font-size: 14px;">Putar Perangkat Anda</div>
+        <div style="font-size: 11px; margin-top: 4px; color: #94a3b8;">Aplikasi ini dirancang optimal untuk tampilan Landscape.</div>
+    </div>
+
+    <div id="toast">Tersimpan...</div>
+
+    <div class="app-container">
+        <header>
+            <h1 contenteditable="true" oninput="safeSaveToDB()">RUNDOWN KEGIATAN EKSKUL PASKIBRA</h1>
+            <div class="header-btns">
+                <button class="btn-header" onclick="addNewSlide()" title="Tambah Slide">
+                    <i class="fa-solid fa-plus"></i> Slide
+                </button>
+                <button class="btn-header btn-header-danger" onclick="deleteCurrentSlide()" title="Hapus Slide Ini">
+                    <i class="fa-solid fa-trash"></i>
+                </button>
+                <button class="btn-header" onclick="downloadImage()" style="background: #16a34a;" title="Unduh Gambar">
+                    <i class="fa-solid fa-download"></i> PNG
+                </button>
+            </div>
+        </header>
+
+        <div class="slide-viewer">
+            <div class="slide-track" id="slideTrack"></div>
+        </div>
+
+        <div class="nav-bar">
+            <button class="nav-btn" onclick="prevSlide()"><i class="fa-solid fa-chevron-left"></i> Kiri</button>
+            <span id="slideIndicator" style="font-size: 11px; font-weight: 700; color: var(--primary-dark);">Slide 1 / 1</span>
+            <button class="nav-btn" onclick="nextSlide()">Kanan <i class="fa-solid fa-chevron-right"></i></button>
+        </div>
+    </div>
+
+    <script>
+        const DB_NAME = 'RundownDB';
+        const DB_VERSION = 1;
+        let db;
+
+        // Daftar PJ sesuai permintaan (CAPASEK Dihapus, Nama otomatis placeholder)
+        const templatePJ = [
+            { role: "Pengambil alih", name: "Nama Penanggung Jawab" },
+            { role: "PJ Pemanasan", name: "Nama Penanggung Jawab" },
+            { role: "Pemimpin apel", name: "Nama Penanggung Jawab" },
+            { role: "Pembina apel", name: "Nama Penanggung Jawab" },
+            { role: "PJ absen", name: "Nama Penanggung Jawab" },
+            { role: "PJ materi ruangan", name: "Nama Penanggung Jawab" }
+        ];
+
+        let rundownData = [];
+        let currentIndex = 0;
+
+        function initDB() {
+            const request = indexedDB.open(DB_NAME, DB_VERSION);
+            request.onupgradeneeded = (e) => {
+                db = e.target.result;
+                if (!db.objectStoreNames.contains('slides')) {
+                    db.createObjectStore('slides', { keyPath: 'id' });
+                }
+            };
+            request.onsuccess = (e) => {
+                db = e.target.result;
+                loadData();
+            };
+        }
+
+        function loadData() {
+            const tx = db.transaction('slides', 'readonly');
+            const store = tx.objectStore('slides');
+            const req = store.get('main_rundown');
+            req.onsuccess = () => {
+                if (req.result && req.result.data) {
+                    rundownData = req.result.data;
+                } else {
+                    rundownData = [
+                        {
+                            date: "Sabtu, 25 Juli 2026",
+                            rows: [
+                                { time: "06.30 - 07.15 (45)", act: "Senior berkumpul", loc: "XI TKL C", ket: "Seluruh senior berkumpul" },
+                                { time: "07.15 - 07.30 (15)", act: "Rapat akhir", loc: "XI AKL C", ket: "Rapat koordinasi" }
+                            ],
+                            pjRows: JSON.parse(JSON.stringify(templatePJ))
+                        }
+                    ];
+                    saveToDB();
+                }
+                renderApp();
+            };
+        }
+
+        // Pengecekan keamanan database sebelum melakukan penyimpanan
+        function safeSaveToDB() {
+            if (db) {
+                saveToDB();
+            }
+        }
+
+        function saveToDB() {
+            if (!db) return;
+            const tx = db.transaction('slides', 'readwrite');
+            const store = tx.objectStore('slides');
+            store.put({ id: 'main_rundown', data: rundownData });
+            showToast("Tersimpan!");
+        }
+
+        function renderApp() {
+            const track = document.getElementById('slideTrack');
+            track.innerHTML = '';
+
+            rundownData.forEach((slide, sIdx) => {
+                const slideDiv = document.createElement('div');
+                slideDiv.className = 'slide';
+                slideDiv.id = `slide-${sIdx}`;
+
+                let rowsHtml = '';
+                slide.rows.forEach((row, rIdx) => {
+                    rowsHtml += `
+                        <tr>
+                            <td class="col-no">${rIdx + 1}</td>
+                            <td class="col-time" contenteditable="true" oninput="updateRow(${sIdx}, ${rIdx}, 'time', this.innerText)">${row.time}</td>
+                            <td class="col-act" contenteditable="true" oninput="updateRow(${sIdx}, ${rIdx}, 'act', this.innerText)">${row.act}</td>
+                            <td class="col-loc" contenteditable="true" oninput="updateRow(${sIdx}, ${rIdx}, 'loc', this.innerText)">${row.loc}</td>
+                            <td contenteditable="true" oninput="updateRow(${sIdx}, ${rIdx}, 'ket', this.innerText)">${row.ket}</td>
+                            <td class="col-del hide-on-download">
+                                <button class="btn-delete-row" onclick="deleteRow(${sIdx}, ${rIdx})">
+                                    <i class="fa-solid fa-xmark"></i>
+                                </button>
+                            </td>
+                        </tr>
+                    `;
+                });
+
+                let pjRowsHtml = '';
+                slide.pjRows.forEach((pj, pIdx) => {
+                    pjRowsHtml += `
+                        <tr>
+                            <td class="col-no">${pIdx + 1}</td>
+                            <td class="col-pj-role" contenteditable="true" oninput="updatePjRow(${sIdx}, ${pIdx}, 'role', this.innerText)">${pj.role}</td>
+                            <td contenteditable="true" oninput="updatePjRow(${sIdx}, ${pIdx}, 'name', this.innerText)">${pj.name}</td>
+                            <td class="col-del hide-on-download">
+                                <button class="btn-delete-row" onclick="deletePjRow(${sIdx}, ${pIdx})">
+                                    <i class="fa-solid fa-xmark"></i>
+                                </button>
+                            </td>
+                        </tr>
+                    `;
+                });
+
+                slideDiv.innerHTML = `
+                    <div class="rundown-card">
+                        <div class="slide-header">
+                            <div class="slide-date" contenteditable="true" oninput="updateDate(${sIdx}, this.innerText)">${slide.date}</div>
+                        </div>
+                        
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th style="width:25px;">NO</th>
+                                    <th style="width:100px;">WAKTU</th>
+                                    <th style="width:120px;">KEGIATAN</th>
+                                    <th style="width:75px;">TEMPAT</th>
+                                    <th>KETERANGAN</th>
+                                    <th class="col-del hide-on-download" style="width:24px;"></th>
+                                </tr>
+                            </thead>
+                            <tbody>${rowsHtml}</tbody>
+                        </table>
+                        
+                        <div class="card-actions">
+                            <button class="btn-action btn-add" onclick="addRow(${sIdx})"><i class="fa-solid fa-plus"></i> Baris Kegiatan</button>
+                        </div>
+
+                        <div class="section-title">PENANGGUNG JAWAB (PJ)</div>
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th style="width:25px;">NO</th>
+                                    <th style="width:130px;">TUGAS / JABATAN</th>
+                                    <th>NAMA PENANGGUNG JAWAB</th>
+                                    <th class="col-del hide-on-download" style="width:24px;"></th>
+                                </tr>
+                            </thead>
+                            <tbody>${pjRowsHtml}</tbody>
+                        </table>
+
+                        <div class="card-actions">
+                            <button class="btn-action btn-add" onclick="addPjRow(${sIdx})"><i class="fa-solid fa-plus"></i> Baris PJ</button>
+                        </div>
+                    </div>
+                `;
+                track.appendChild(slideDiv);
+            });
+
+            updateNav();
+            moveToSlide();
+        }
+
+        function updateRow(sIdx, rIdx, field, val) {
+            rundownData[sIdx].rows[rIdx][field] = val;
+            safeSaveToDB();
+        }
+
+        function updatePjRow(sIdx, pIdx, field, val) {
+            rundownData[sIdx].pjRows[pIdx][field] = val;
+            safeSaveToDB();
+        }
+
+        function updateDate(sIdx, val) {
+            rundownData[sIdx].date = val;
+            safeSaveToDB();
+        }
+
+        function addRow(sIdx) {
+            rundownData[sIdx].rows.push({ time: "00.00 - 00.00", act: "Kegiatan Baru", loc: "Lokasi", ket: "-" });
+            renderApp();
+            safeSaveToDB();
+        }
+
+        function addPjRow(sIdx) {
+            rundownData[sIdx].pjRows.push({ role: "PJ Tugas Baru", name: "Nama Penanggung Jawab" });
+            renderApp();
+            safeSaveToDB();
+        }
+
+        function deleteRow(sIdx, rIdx) {
+            if (rundownData[sIdx].rows.length > 1) {
+                rundownData[sIdx].rows.splice(rIdx, 1);
+                renderApp();
+                safeSaveToDB();
+            } else {
+                alert("Minimal harus ada 1 baris kegiatan!");
+            }
+        }
+
+        function deletePjRow(sIdx, pIdx) {
+            if (rundownData[sIdx].pjRows.length > 1) {
+                rundownData[sIdx].pjRows.splice(pIdx, 1);
+                renderApp();
+                safeSaveToDB();
+            } else {
+                alert("Minimal harus ada 1 baris PJ!");
+            }
+        }
+
+        function addNewSlide() {
+            const newSlide = {
+                date: "Hari / Tanggal / Bulan / Tahun",
+                rows: [{ time: "00.00 - 00.00", act: "Kegiatan Pertama", loc: "Lokasi", ket: "-" }],
+                pjRows: JSON.parse(JSON.stringify(templatePJ))
+            };
+            rundownData.push(newSlide);
+            currentIndex = rundownData.length - 1;
+            renderApp(); 
+            safeSaveToDB();
+        }
+
+        function deleteCurrentSlide() {
+            if (rundownData.length <= 1) {
+                alert("Minimal harus ada 1 slide!");
+                return;
+            }
+            if (confirm(`Hapus slide ${currentIndex + 1}?`)) {
+                rundownData.splice(currentIndex, 1);
+                if (currentIndex >= rundownData.length) currentIndex = rundownData.length - 1;
+                renderApp();
+                safeSaveToDB();
+            }
+        }
+
+        function nextSlide() {
+            if (currentIndex < rundownData.length - 1) {
+                currentIndex++;
+                moveToSlide();
+                updateNav();
+            }
+        }
+
+        function prevSlide() {
+            if (currentIndex > 0) {
+                currentIndex--;
+                moveToSlide();
+                updateNav();
+            }
+        }
+
+        function moveToSlide() {
+            const track = document.getElementById('slideTrack');
+            track.style.transform = `translateX(-${currentIndex * 100}vw)`;
+        }
+
+        function updateNav() {
+            const indicator = document.getElementById('slideIndicator');
+            indicator.innerText = `Slide ${currentIndex + 1} / ${rundownData.length}`;
+        }
+
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            toast.innerText = msg;
+            toast.style.display = 'block';
+            setTimeout(() => toast.style.display = 'none', 1000);
+        }
+
+        function downloadImage() {
+            showToast("Memproses Gambar...");
+            const target = document.querySelector(`#slide-${currentIndex} .rundown-card`);
+            const actions = target.querySelectorAll('.card-actions');
+            const deleteCols = target.querySelectorAll('.hide-on-download');
+            
+            actions.forEach(act => act.style.display = 'none');
+            deleteCols.forEach(col => col.style.display = 'none');
+
+            html2canvas(target, { scale: 2, backgroundColor: "#ffffff" }).then(canvas => {
+                actions.forEach(act => act.style.display = 'flex');
+                deleteCols.forEach(col => col.style.display = '');
+
+                const a = document.createElement('a');
+                a.download = `Rundown_Slide_${currentIndex + 1}.png`;
+                a.href = canvas.toDataURL('image/png');
+                a.click();
+            });
+        }
+
+        window.onload = initDB;
+    </script>
+</body>
+</html>
